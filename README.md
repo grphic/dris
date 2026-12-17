@@ -33,7 +33,7 @@ Open daarna `http://<ip-van-de-server>:8080/`.
 
 ### Bijwerken
 
-Stacks → `dris` → **Pull and redeploy** (zet *Re-pull image and redeploy* aan). Je kunt ook **GitOps updates** aanzetten, dan werkt Portainer DRIS vanzelf bij als er iets nieuws in de repo staat.
+Stacks → `dris` → **Pull and redeploy**. Laat *Re-pull image* uit: de image wordt niet gedownload maar uit de repo gebouwd. Je kunt ook **GitOps updates** aanzetten, dan werkt Portainer DRIS vanzelf bij als er iets nieuws in de repo staat.
 
 ## In Home Assistant (HTTPS)
 

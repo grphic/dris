@@ -10,6 +10,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile
     image: dris:latest
+    # Always build from the repo; never try to pull "dris" from Docker Hub (it isn't there).
+    pull_policy: build
     environment:
       NS_API_KEY: ${NS_API_KEY:?Vul NS_API_KEY in bij de environment variables}
       DRIS_START: ${DRIS_START:-/dris/info/}
