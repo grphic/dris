@@ -29,11 +29,11 @@ export function OperatorLogo({ code, name }: { code: string; name: string }) {
   )
 }
 
-export function Product({ longName, operatorCode, operatorName }: { longName: string; operatorCode: string; operatorName: string }) {
+export function Product({ longName, line, operatorCode, operatorName }: { longName: string; line?: string; operatorCode: string; operatorName: string }) {
   const isNs = NS_OPERATORS.has(operatorCode.toUpperCase())
   return (
     <div className="product">
-      <span className="product-name">{longName}</span>
+      {line ? <span className="line-badge">{line}</span> : <span className="product-name">{longName}</span>}
       {isNs ? <NsLogo className="product-logo" /> : <OperatorLogo code={operatorCode} name={operatorName} />}
     </div>
   )

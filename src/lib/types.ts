@@ -18,6 +18,8 @@ export interface Departure {
   productLong: string
   /** e.g. "IC", "SPR", "ICD" */
   productShort: string
+  /** Line number as on the boards since 2026, e.g. "IC 20", "S 49"; missing when NS sends none */
+  lineNumber?: string
   operatorCode: string
   operatorName: string
   cancelled: boolean

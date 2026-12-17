@@ -160,20 +160,32 @@ function When({ d, now }: { d: Departure; now: Date }) {
   )
 }
 
-function NextLine({ d, t, keep }: { d?: Departure; t: Strings; keep: boolean }) {
+function NextLine({ d, t, keep, lines }: { d?: Departure; t: Strings; keep: boolean; lines: boolean }) {
   // No later train on this track (e.g. late at night): leave the bar out instead of an empty band.
   // In the double layout an empty bar is kept so both halves stay the same height.
   if (!d && !keep) return null
   return (
     <div className="next-bar">
-      {d && (
-        // In English the whole bar is italic.
-        <Tr t={t}>
-          {t.next}: {formatTime(d.planned)}
-          {d.delayMin > 0 && ` +${d.delayMin}`} {d.productShort} <Place name={d.direction} />
-          {d.cancelled && <span className="next-cancelled">: {t.cancelled.toLowerCase()}</span>}
-        </Tr>
-      )}
+      {d && (() => {
+        const rest = (
+          <>
+            {formatTime(d.planned)}
+            {d.delayMin > 0 && ` +${d.delayMin}`}{' '}
+            {lines && d.lineNumber ? <span className="line-box">{d.lineNumber}</span> : d.productShort} <Place name={d.direction} />
+            {d.cancelled && <span className="next-cancelled">: {t.cancelled.toLowerCase()}</span>}
+          </>
+        )
+        // In English the whole bar is italic; on the boards with line numbers only "Next train:" is (photo).
+        return lines ? (
+          <>
+            <Tr t={t}>{t.next}:</Tr> {rest}
+          </>
+        ) : (
+          <Tr t={t}>
+            {t.next}: {rest}
+          </Tr>
+        )
+      })()}
     </div>
   )
 }
@@ -192,7 +204,7 @@ function Destination({ d }: { d: Departure }) {
   )
 }
 
-function Section({ slot, t, compact }: { slot: Slot; t: Strings; compact: boolean }) {
+function Section({ slot, t, compact, lines }: { slot: Slot; t: Strings; compact: boolean; lines: boolean }) {
   const now = useNow()
   const d = slot.current
   if (!d) return <div className="section empty" />
@@ -203,7 +215,7 @@ function Section({ slot, t, compact }: { slot: Slot; t: Strings; compact: boolea
       <div className="section-body">
         <div className="row-top">
           <When d={d} now={now} />
-          <Product longName={d.productLong} operatorCode={d.operatorCode} operatorName={d.operatorName} />
+          <Product longName={d.productLong} line={lines ? d.lineNumber : undefined} operatorCode={d.operatorCode} operatorName={d.operatorName} />
         </div>
         <div className="destination-row">
           <Destination d={d} />
@@ -241,7 +253,7 @@ function Section({ slot, t, compact }: { slot: Slot; t: Strings; compact: boolea
             <Tr t={t}>{t.en && d.infosEn ? d.infosEn[i] : info}</Tr>
           </div>
         ))}
-      <NextLine d={slot.next} t={t} keep={compact} />
+      <NextLine d={slot.next} t={t} keep={compact} lines={lines} />
     </div>
   )
 }
@@ -258,7 +270,7 @@ export function NoDataScreen({ lang }: { lang: Lang }) {
   )
 }
 
-export function Screen({ slots, lang, stale, loaded }: { slots: Slot[]; lang: Lang; stale: boolean; loaded: boolean }) {
+export function Screen({ slots, lang, lines, stale, loaded }: { slots: Slot[]; lang: Lang; lines: boolean; stale: boolean; loaded: boolean }) {
   const t = useStrings(lang)
   if (stale || (loaded && slots.every((sl) => !sl.current))) return <NoDataScreen lang={lang} />
   const compact = slots.length > 1
@@ -267,7 +279,7 @@ export function Screen({ slots, lang, stale, loaded }: { slots: Slot[]; lang: La
       {slots.map((s, i) => (
         <Fragment key={i}>
           {i > 0 && <div className="screen-split" />}
-          <Section slot={s} t={t} compact={compact} />
+          <Section slot={s} t={t} compact={compact} lines={lines} />
         </Fragment>
       ))}
     </div>

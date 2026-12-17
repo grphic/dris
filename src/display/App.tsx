@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { boardSize, hasTwoSigns, overviewSize } from '../lib/board'
+import { boardSize, hasAccolade, hasTwoSigns, overviewSize } from '../lib/board'
+import { Accolade, arrowLeft } from './Accolade'
 import { readSettings, toQuery } from '../lib/settings'
 import { useBoardData } from '../lib/useBoardData'
 import { useTrainData } from '../lib/useTrainData'
@@ -193,7 +194,7 @@ export function App() {
     )
   }
 
-  const screen = <Screen slots={data.slots} lang={settings.lang} stale={data.stale} loaded={data.loaded} />
+  const screen = <Screen slots={data.slots} lang={settings.lang} lines={settings.lines} stale={data.stale} loaded={data.loaded} />
 
   if (settings.frame === 'screen') {
     return (
@@ -219,12 +220,22 @@ export function App() {
       <Clock size={dia} />
     </div>
   )
-  const signs = (
+  const accolade = hasAccolade(settings) && settings.arrow ? <Accolade arrow={settings.arrow} landing={settings.landing} /> : null
+  const trackSigns = (
     // Two tracks: the signs are stacked and centred in the column, as on the real two-track boards.
-    <div className={`board-signs${twoSigns ? ' two' : ''}`} style={{ width: signsW }}>
+    <div className={`board-signs${twoSigns ? ' two' : ''}`} style={accolade ? { flex: 1 } : { width: signsW }}>
       <TrackSign track={settings.track} />
       {twoSigns && <TrackSign track={settings.track2} />}
     </div>
+  )
+  // PV: the arrow strip goes on the side the arrow points to.
+  const signs = accolade ? (
+    <div className={`board-signs-pv${settings.arrow && arrowLeft(settings.arrow) ? ' left' : ''}`} style={{ width: signsW }}>
+      {trackSigns}
+      {accolade}
+    </div>
+  ) : (
+    trackSigns
   )
   const side = settings.frame === 'board' ? clock : null
   const [first, last] = settings.side === 'left' ? [signs, side] : [side, signs]

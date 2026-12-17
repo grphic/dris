@@ -11,6 +11,12 @@ export type ClockStyle = 'square' | 'center' | 'top'
 /** The screen inside the train: chosen by the rolling stock (auto), or always OBIS (VIRM, ICM, DDZ), SLT,
  *  or the new style (SNG, FLIRT, ICNG). */
 export type TrainScreenKind = 'auto' | 'obis' | 'slt' | 'modern'
+/** PV: direction arrow in the white strip beside the track signs (ProRail handbook §7.6). */
+export const ARROWS = ['links', 'rechts', 'omhoog', 'omlaag', 'linksomhoog', 'rechtsomhoog', 'linksomlaag', 'rechtsomlaag'] as const
+export type Arrow = (typeof ARROWS)[number]
+/** PV: landing symbol ("stijgpuntsymbool") below the arrow (handbook §7.7). */
+export const LANDINGS = ['trap', 'roltrap', 'hellingbaan', 'lift', 'rolpad'] as const
+export type Landing = (typeof LANDINGS)[number]
 
 export interface Settings {
   station: string
@@ -32,6 +38,11 @@ export interface Settings {
   /** In the train: follow this train number. Empty: follow the next train from station/track. */
   train: string
   trainScreen: TrainScreenKind
+  /** Line number badge ("IC 20") instead of the product name, as on the boards since 2026. */
+  lines: boolean
+  /** PV only (two departures, with track signs): arrow strip; '' = none. */
+  arrow: Arrow | ''
+  landing: Landing | ''
   mock: boolean
 }
 
@@ -50,6 +61,9 @@ export const DEFAULTS: Settings = {
   screen: 0,
   train: '',
   trainScreen: 'auto',
+  lines: true,
+  arrow: '',
+  landing: '',
   mock: false,
 }
 
@@ -86,6 +100,9 @@ export function readSettings(search: string): Settings {
     screen: Number(p.get('scherm')) || 0,
     train: (p.get('trein') ?? '').replace(/\D/g, ''),
     trainScreen: pick(p.get('treinscherm'), ['auto', 'obis', 'slt', 'modern'] as const, DEFAULTS.trainScreen),
+    lines: p.get('lijnnummers') !== '0',
+    arrow: pick(p.get('pijl'), ['', ...ARROWS] as const, ''),
+    landing: pick(p.get('stijgpunt'), ['', ...LANDINGS] as const, ''),
     mock: p.get('demo') === '1',
   }
 }
@@ -109,11 +126,16 @@ export function toQuery(s: Settings): string {
   set('weergave', housingOnly && s.frame === 'signs' ? 'board' : s.frame, DEFAULTS.frame)
   // The train screen has one colour scheme, but two kinds of screen.
   if (s.layout !== 'train') set('thema', s.theme, DEFAULTS.theme)
+  if (s.layout === 'single' || s.layout === 'double') set('lijnnummers', s.lines ? '1' : '0', '1')
   else set('treinscherm', s.trainScreen, DEFAULTS.trainScreen)
   set('taal', s.lang, DEFAULTS.lang)
   const signs = s.frame !== 'screen' && !housingOnly
   if (signs) set('bordzijde', s.side, DEFAULTS.side)
   if (signs && s.frame === 'board') set('klok', CLOCK_PARAM[s.clock], CLOCK_PARAM[DEFAULTS.clock])
+  if (s.layout === 'double' && signs && s.arrow) {
+    p.set('pijl', s.arrow)
+    if (s.landing) p.set('stijgpunt', s.landing)
+  }
   if (s.mock) p.set('demo', '1')
   return p.toString()
 }

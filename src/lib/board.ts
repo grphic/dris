@@ -39,12 +39,18 @@ export function hasTwoSigns(s: Pick<Settings, 'layout' | 'track' | 'track2'>) {
   return s.layout === 'double' && Boolean(s.track2) && s.track2 !== s.track
 }
 
-export function boardSize(s: Pick<Settings, 'frame' | 'clock' | 'layout' | 'track' | 'track2' | 'screens'>) {
+/** PV with an arrow: the white strip is as wide as a track sign and sits flush with the outer edge (handbook p. 78). */
+export function hasAccolade(s: Pick<Settings, 'layout' | 'frame' | 'arrow'>) {
+  return s.layout === 'double' && s.frame !== 'screen' && Boolean(s.arrow)
+}
+
+export function boardSize(s: Pick<Settings, 'frame' | 'clock' | 'layout' | 'track' | 'track2' | 'screens' | 'arrow'>) {
   const height = SCREEN_H + 2 * (PAD_Y + BEZEL)
   // The square panel is as wide as the board is high, like the white clock boxes on some boards.
   const overview = s.layout === 'overview'
   const clockW = overview || s.frame !== 'board' ? 0 : s.clock === 'square' ? height : CLOCK_W
-  const signsW = overview ? 0 : hasTwoSigns(s) ? SIGNS_W_TWO : SIGNS_W
+  const sign = hasTwoSigns(s) ? Math.round(SIGN_TWO) : SIGN
+  const signsW = overview ? 0 : (hasTwoSigns(s) ? SIGNS_W_TWO : SIGNS_W) + (hasAccolade(s) ? sign : 0)
   const housing = SCREEN_W + 2 * (PAD_X + BEZEL)
   return {
     // Overview: only screens in their housings, side by side (no track signs or clock next to them).
@@ -62,6 +68,7 @@ export function boardSize(s: Pick<Settings, 'frame' | 'clock' | 'layout' | 'trac
       '--bezel': `${BEZEL}px`,
       '--split': `${SPLIT}px`,
       '--sign-two-zoom': SIGN_TWO / SIGN,
+      '--sign': `${sign}px`,
     } as CSSProperties,
   }
 }

@@ -219,6 +219,20 @@ body.hide-cursor * {
   font-weight: 700;
   white-space: nowrap;
 }
+/* Line number ("IC 20"): pale blue plate with the screen colour cut out, as on the boards since 2026 (photo). */
+.line-badge {
+  background: var(--line-bg);
+  color: var(--screen-bg);
+  border-radius: 10px;
+  padding: 0 0.16em;
+  line-height: 1.08;
+}
+/* In the "next train" bar: only an outline. */
+.line-box {
+  border: 3px solid currentColor;
+  border-radius: 8px;
+  padding: 0 0.12em;
+}
 .product-logo {
   height: 78px;
   width: auto;
@@ -721,4 +735,46 @@ i.en {
   line-height: 1;
   pointer-events: none;
   z-index: 11;
+}
+
+/* ---------- PV: arrow strip ("pijlaccolade") beside the track signs ---------- */
+/* Measured from the PV drawing in the ProRail handbook (p. 78): the strip is as wide as a track sign, flush with
+   the top and outer edge of the column, and ends level with the bottom of the display. The arrow is 0.54× the
+   sign, level with the top of the display; the landing symbol 0.6× the sign, 0.17× the sign above the bottom. */
+.board-signs-pv {
+  flex: none;
+  display: flex;
+  background: linear-gradient(180deg, var(--housing) 0%, var(--housing-edge) 100%);
+  border-radius: 10px;
+}
+.board-signs-pv.left {
+  flex-direction: row-reverse;
+}
+.accolade {
+  flex: none;
+  width: var(--sign);
+  height: calc(100% - var(--pad-y) - var(--bezel));
+  background: #ffffff;
+  color: #184689;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--pad-y) + var(--bezel)) 0 calc(var(--sign) * 0.17);
+}
+/* Arrow at the top and the symbol at the bottom; a downward arrow goes to the bottom instead. */
+.accolade-landing,
+.accolade.down .accolade-arrow {
+  margin-top: auto;
+}
+.accolade.down .accolade-landing {
+  margin-top: 0;
+}
+.accolade-arrow {
+  width: calc(var(--sign) * 0.54);
+  height: calc(var(--sign) * 0.54);
+  fill: currentColor;
+}
+.accolade-landing {
+  width: calc(var(--sign) * 0.6);
+  height: calc(var(--sign) * 0.6);
 }

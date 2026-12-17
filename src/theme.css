@@ -51,6 +51,7 @@
   --screen-muted: #c9cdf2;
   --struck: #a6b4ee; /* struck-through destination: softer, bluer than the white text (measured from photo) */
   --bar-bg: #3557c9;
+  --line-bg: #c7cff3;
   --bar-fg: #ffffff;
   --info-bg: #2a48b4;
   --rule: rgba(214, 222, 255, 0.75);
@@ -74,6 +75,7 @@
   --struck: #8e98cc;
   --bar-bg: #0a1f8a;
   --bar-fg: #ffffff;
+  --line-bg: #0a1f8a;
   --info-bg: #2742a8;
   --rule: #0a1f8a;
   --warn: #c8102e;

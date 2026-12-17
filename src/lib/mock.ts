@@ -37,18 +37,19 @@ export function mockDepartures(track: string, track2: string): Departure[] {
       min: 2,
       track,
       direction: 'Enschede',
+      lineNumber: 'IC 30',
       viaHighlight: 'Amersfoort Centraal',
       via: ['Hilversum', 'Amersfoort Centraal', 'Apeldoorn', 'Deventer', 'Holten', 'Rijssen', 'Wierden', 'Almelo',
         'Borne', 'Hengelo', 'Enschede Kennispark'],
       infos: ['Achterste treinstel tot Deventer'],
       infosEn: ['Rear train unit to Deventer'],
     }),
-    dep({ min: 6, track: t2, direction: 'Dordrecht', productLong: 'Sprinter', productShort: 'SPR', number: '6957',
+    dep({ min: 6, track: t2, direction: 'Dordrecht', productLong: 'Sprinter', productShort: 'SPR', number: '6957', lineNumber: 'S 66',
       via: ['Elst', 'Nijmegen', 'Oss', "'s-Hertogenbosch"] }),
-    dep({ min: 32, track, direction: 'Den Haag Centraal', viaHighlight: 'Schiphol Airport', via: ['Utrecht Centraal', 'Amsterdam Zuid', 'Schiphol Airport', 'Leiden C.'], delayMin: 5 }),
-    dep({ min: 36, track: t2, direction: 'Tiel', productLong: 'Sprinter', productShort: 'SPR', operatorCode: 'ARR',
+    dep({ min: 32, track, direction: 'Den Haag Centraal', lineNumber: 'IC 20', viaHighlight: 'Schiphol Airport', via: ['Utrecht Centraal', 'Amsterdam Zuid', 'Schiphol Airport', 'Leiden C.'], delayMin: 5 }),
+    dep({ min: 36, track: t2, direction: 'Tiel', productLong: 'Sprinter', productShort: 'SPR', lineNumber: 'S 61', operatorCode: 'ARR',
       operatorName: 'Arriva', via: ['Elst', 'Zetten-Andelst', 'Hemmen-Dodewaard'], warnings: ['Stopt niet in Arnhem Zuid'], warningsEn: ['Does not stop at Arnhem Zuid'] }),
-    dep({ min: 62, track, direction: 'Leeuwarden', via: ['Amersfoort Centraal', 'Zwolle'] }),
+    dep({ min: 62, track, direction: 'Leeuwarden', lineNumber: 'IC 30', via: ['Amersfoort Centraal', 'Zwolle'] }),
   ]
 }
 

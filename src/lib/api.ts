@@ -21,6 +21,7 @@ interface RawDeparture {
   actualTrack?: string
   product: {
     number: string
+    lineNumber?: string
     categoryCode: string
     longCategoryName: string
     operatorCode: string
@@ -75,6 +76,8 @@ function normalizeDeparture(r: RawDeparture): Departure {
     viaHighlight: r.recognizableDestination?.name.replace(/✈/g, '').trim() || undefined,
     productLong: r.product.longCategoryName,
     productShort: r.product.categoryCode,
+    // NS sends "IC20"; the boards show "IC 20".
+    lineNumber: r.product.lineNumber?.replace(/^([A-Z]+)\s*(\d)/i, '$1 $2') || undefined,
     operatorCode: r.product.operatorCode,
     operatorName: r.product.operatorName,
     cancelled: r.cancelled,

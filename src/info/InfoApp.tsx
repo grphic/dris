@@ -443,9 +443,9 @@ export function InfoApp() {
               value={s.layout}
               onChange={chooseLayout}
               options={[
-                { value: 'single', title: 'Eén trein', icon: ICONS.single },
-                { value: 'double', title: 'Twee treinen', icon: ICONS.double },
-                { value: 'overview', title: 'Overzicht', icon: ICONS.overview },
+                { value: 'single', title: 'Treinbeeldscherm perron (TBP)', icon: ICONS.single },
+                { value: 'double', title: 'Perronverwijzer (PV)', icon: ICONS.double },
+                { value: 'overview', title: 'Treinbeeldscherm (TB)', icon: ICONS.overview },
                 { value: 'train', title: 'In de trein', icon: ICONS.train },
               ]}
             />
@@ -615,6 +615,39 @@ export function InfoApp() {
                   onChange={(clock) => update({ clock })}
                 />
               )}
+              {s.layout === 'double' && s.frame !== 'screen' && (
+                <Segmented
+                  label="Pijl"
+                  value={s.arrow}
+                  options={[
+                    ['', 'Geen'],
+                    ['links', '←'],
+                    ['linksomhoog', '↖'],
+                    ['omhoog', '↑'],
+                    ['rechtsomhoog', '↗'],
+                    ['rechts', '→'],
+                    ['rechtsomlaag', '↘'],
+                    ['omlaag', '↓'],
+                    ['linksomlaag', '↙'],
+                  ]}
+                  onChange={(arrow) => update({ arrow })}
+                />
+              )}
+              {s.layout === 'double' && s.frame !== 'screen' && s.arrow && (
+                <Segmented
+                  label="Stijgpunt"
+                  value={s.landing}
+                  options={[
+                    ['', 'Geen'],
+                    ['trap', 'Trap'],
+                    ['roltrap', 'Roltrap'],
+                    ['hellingbaan', 'Hellingbaan'],
+                    ['lift', 'Lift'],
+                    ['rolpad', 'Rolpad'],
+                  ]}
+                  onChange={(landing) => update({ landing })}
+                />
+              )}
               {!train && <Segmented
                 label="Kleuren"
                 value={s.theme}
@@ -623,6 +656,15 @@ export function InfoApp() {
                   ['light', 'Licht (klassiek)'],
                 ]}
                 onChange={(theme) => update({ theme })}
+              />}
+              {!overview && !train && <Segmented
+                label="Lijnnummers"
+                value={s.lines ? 'on' : 'off'}
+                options={[
+                  ['on', 'Aan (nieuw)'],
+                  ['off', 'Uit (klassiek)'],
+                ]}
+                onChange={(v) => update({ lines: v === 'on' })}
               />}
               <Segmented
                 label="Taal"
