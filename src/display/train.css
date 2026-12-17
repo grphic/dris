@@ -1,14 +1,32 @@
 /*
+ * One palette for every screen in the train (OBIS, SLT and the new screens). The blues used to be
+ * sampled per photo, which gave purple (warm light) and washed-out (viewing angle) variants of what is
+ * one and the same colour. Head-on photos in neutral light all land on hue ~220°: NS dark blue for text
+ * and dark bars, a brighter screen blue for the filled bars.
+ */
+.train-screen,
+.slt-screen,
+.nw-screen {
+  --ns-navy: #003082;
+  --ns-navy-dark: #00296e;
+  --ns-navy-deep: #001334;
+  --ns-navy-soft: #4c6ea8;
+  --ns-blue: #0b35a6;
+  --ns-blue-dark: #0a2f92;
+  --ns-blue-light: #284db1;
+}
+
+/*
  * The screen inside the train (OBIS, in VIRM, ICM and DDZ). Measured on photos of the screens and
  * converted to a 1280 × 720 canvas: blue title bar, white panel with the next stop, blue lower half with
  * the rest of the route, the connections or "Eindpunt van deze trein".
  */
 .train-screen {
-  --ts-blue: #1b3fc2;
-  --ts-blue-dark: #1636ad;
-  --ts-blue-light: #2c56d6;
-  --ts-ink: #1a3cb8;
-  --ts-label: #3a63cc;
+  --ts-blue: var(--ns-blue);
+  --ts-blue-dark: var(--ns-blue-dark);
+  --ts-blue-light: var(--ns-blue-light);
+  --ts-ink: var(--ns-blue);
+  --ts-label: #3c5db8;
   --ts-green: #14a83c;
   --ts-red: #e0182d;
   --ts-white: #f6f7fb;
@@ -264,18 +282,19 @@
   box-shadow: 0 0 0 4px #2b2e33;
 }
 
-/* ---------- SLT (Sprinter Lighttrain): 4:3, measured on a photo of the screen ---------- */
+/* ---------- SLT (Sprinter Lighttrain): 4:3, measured on photos of a whole trip (SLT 2658) ---------- */
 
 .slt-screen {
-  /* Sampled from the photos: dark navy title bar, pale grey-blue body, brighter blue text and foot. */
-  --slt-blue: #14196b;
-  --slt-foot: #1f3fc0;
-  --slt-ink: #2a3fa8;
-  --slt-paper: #dfe6ea;
+  /* Near-black title bar, pale field, dark blue text, screen-blue foot (shared palette above). */
+  --slt-head: var(--ns-navy-deep);
+  --slt-paper: #dfe7ee;
+  --slt-ink: var(--ns-navy);
+  --slt-foot: var(--ns-blue);
+  --slt-dot: #cdd6e0;
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-rows: 92px 1fr 76px;
+  grid-template-rows: 96px 1fr 84px;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
@@ -283,68 +302,204 @@
   color: var(--slt-ink);
   white-space: nowrap;
 }
-:where(.slt-screen) :where(p) {
+.slt-screen.route {
+  grid-template-rows: 96px 290px 1fr;
+}
+:where(.slt-screen) :where(p, ul, dl, dd) {
   margin: 0;
+  padding: 0;
 }
 .slt-head {
   display: flex;
   align-items: center;
-  gap: 22px;
-  padding: 0 28px 0 32px;
-  background: var(--slt-blue);
+  padding: 0 18px 0 39px;
+  background: var(--slt-head);
   color: #fff;
-  font-size: 40px;
 }
 .slt-logo {
-  width: 74px;
+  width: 84px;
   flex: none;
+  color: #c9ccdb;
 }
 .slt-title {
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: baseline;
+  margin-left: 42px;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+.slt-product {
+  font-size: 46px;
+  letter-spacing: -0.02em;
 }
 .slt-title small {
-  font-size: 26px;
+  margin: 0 22px 0 35px;
+  font-size: 24px;
+}
+.slt-dest {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 36px;
+  font-weight: 700;
+  color: #e9eaf2;
 }
 .slt-clock {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 34px;
+  gap: 14px;
+  margin-left: auto;
+  padding-left: 20px;
+  font-size: 30px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .slt-clock-icon {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
 }
+
+/* "Dit is station:" / "Het volgende station:": the label at 28 % of the field, the name below it. A long
+   name wraps: the first line stays in place, the second goes below it. */
 .slt-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 92px;
-  padding: 0 40px 40px;
+  position: relative;
+  text-align: center;
 }
 .slt-label {
-  font-size: 44px;
+  font-size: 46px;
+  line-height: 1.1;
+  font-weight: 700;
 }
-.slt-next {
-  display: flex;
-  align-items: baseline;
-  gap: 30px;
-  max-width: 100%;
-  overflow: hidden;
+.slt-body > * {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  white-space: normal;
 }
-.slt-time {
-  font-size: 50px;
+.slt-body > .slt-label {
+  top: 140px;
+}
+.slt-body.none > .slt-label {
+  top: 50%;
+  translate: 0 -50%;
+}
+.slt-big {
+  top: 304px;
+  font-size: 90px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.slt-body.plain .slt-big {
+  top: 310px;
+  font-size: 78px;
+}
+.slt-body.plain .slt-time {
+  margin-right: 0.5em;
+  font-size: 62px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
-.slt-next b {
-  font-size: 66px;
-  font-weight: 400;
-  -webkit-text-stroke: 0.6px currentColor;
+/* At the last stop everything moves up, for "Eindpunt van deze trein" at the bottom. */
+.slt-body.end > .slt-label {
+  top: 81px;
+}
+.slt-body.end .slt-big {
+  top: 247px;
+}
+.slt-end {
+  top: 468px;
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+/* The speed: label and value in two columns. */
+.slt-info {
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  grid-template-columns: 473px auto;
+  padding-left: 133px;
+  text-align: left;
+  font-size: 68px;
+  line-height: 1.1;
+}
+
+/* Route: the next station in a light band; the rest of the trip on a dark blue field, no foot. */
+.slt-band {
+  position: relative;
+}
+.slt-band > .slt-label {
+  position: absolute;
+  top: 26px;
+  left: 222px;
+}
+.slt-band-next {
+  position: absolute;
+  top: 134px;
+  left: 32px;
+  right: 24px;
+  display: flex;
+  align-items: baseline;
+  font-size: 60px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.slt-band-next .slt-time {
+  flex: none;
+  width: 190px;
+  font-variant-numeric: tabular-nums;
+}
+.slt-band-next .slt-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slt-route {
+  position: relative;
+  list-style: none;
+  padding-left: 32px;
+  background: linear-gradient(170deg, var(--ns-navy-dark) 0%, var(--ns-navy) 100%);
+  color: #fff;
+  font-size: 45px;
+  font-weight: 700;
+}
+/* The line from the band down to the dot of the destination (rows of 130px, the first centred 58px down). */
+.slt-route::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 210px;
+  width: 8px;
+  height: calc(58px + (var(--rows) - 1) * 130px);
+  background: var(--slt-dot);
+}
+.slt-route li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 64px minmax(0, 1fr);
+  align-items: center;
+  height: 130px;
+}
+.slt-route li:first-child {
+  margin-top: -7px;
+}
+.slt-route .slt-time {
+  font-variant-numeric: tabular-nums;
+}
+.slt-dot {
+  justify-self: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--slt-dot);
+}
+.slt-route li.last .slt-dot {
+  width: 62px;
+  height: 62px;
+}
+.slt-route .slt-name {
+  padding-left: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -352,10 +507,11 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 0 30px;
-  background: linear-gradient(100deg, var(--slt-foot) 0%, #2f55d6 45%, var(--slt-foot) 100%);
+  padding: 0 15px;
+  background: var(--slt-foot);
   color: #fff;
-  font-size: 32px;
+  font-size: 36px;
+  font-weight: 700;
 }
 
 /* overflow: hidden clips at the padding box, and with line-height 1 that cuts off the descenders
@@ -365,9 +521,9 @@
 .ts-next-name,
 .ts-stop,
 .ts-dir,
-.slt-title,
-.slt-next,
-.slt-next b {
+.slt-dest,
+.slt-band-next .slt-name,
+.slt-route .slt-name {
   padding-bottom: 0.18em;
   margin-bottom: -0.18em;
 }
@@ -375,8 +531,8 @@
 /* ---------- The new screens (SNG, FLIRT, ICNG): 16:9, measured on photos ---------- */
 
 .nw-screen {
-  --nw-navy: #1f2a7c;
-  --nw-ink: #1d2466;
+  --nw-navy: var(--ns-navy);
+  --nw-ink: var(--ns-navy);
   --nw-band: #eef0f6;
   --nw-paper: #dde1ee;
   --nw-red: #d4202c;
@@ -410,7 +566,7 @@
 .nw-head {
   position: relative;
   padding: 18px 40px 0 var(--nw-x);
-  background: linear-gradient(100deg, #1b2470 0%, var(--nw-navy) 55%, #26339a 100%);
+  background: linear-gradient(100deg, var(--ns-navy-dark) 0%, var(--nw-navy) 55%, #063294 100%);
   color: #fff;
 }
 .nw-product {
@@ -593,7 +749,7 @@
   align-items: center;
   column-gap: 22px;
   height: 92px;
-  border-bottom: 2px solid rgba(29, 36, 102, 0.15);
+  border-bottom: 2px solid rgba(0, 48, 130, 0.15);
   font-size: 56px;
   line-height: 1.1;
 }
@@ -609,7 +765,7 @@
 }
 .nw-tr-product {
   font-size: 38px;
-  color: #4a5182;
+  color: var(--ns-navy-soft);
 }
 .nw-transfers .nw-track {
   --box: 60px;

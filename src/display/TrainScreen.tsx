@@ -4,6 +4,7 @@ import { formatTime, useBeat } from '../lib/text'
 import type { Material, TrainData } from '../lib/useTrainData'
 import { useNameVariants } from '../lib/stationNames'
 import { NsLogo } from './Product'
+import { useSpeed } from '../lib/useSpeed'
 
 /** Design size of the train screen (16:9, like the screens in the VIRM, ICM and DDZ). */
 export const TRAIN_W = 1280
@@ -50,7 +51,9 @@ const STRINGS = {
     noTrain: 'Wachten op de volgende trein',
     nextStation: 'Het volgende station:',
     thisStation: 'Dit is station:',
-    welcome: 'Welkom in de Sprinter naar:',
+    sltNext: 'Het volgende station:',
+    speed: 'Snelheid:',
+    kmh: 'km/uur',
     nextPlain: 'Volgend station',
     herePlain: 'Dit is station',
     arrival: 'Aankomst',
@@ -67,8 +70,10 @@ const STRINGS = {
     noData: 'No travel information available',
     noTrain: 'Waiting for the next train',
     nextStation: 'Next station:',
-    thisStation: 'This is:',
-    welcome: 'Welcome to the Sprinter to:',
+    thisStation: 'This is station:',
+    sltNext: 'The next station:',
+    speed: 'Speed:',
+    kmh: 'km/h',
     nextPlain: 'Next station',
     herePlain: 'This is',
     arrival: 'Arrival',
@@ -192,22 +197,78 @@ function ClockIcon() {
   )
 }
 
+/** From this long before the arrival the SLT screen shows only the next station (photos: 2 minutes). */
+const SLT_PLAIN_MS = 2 * 60_000
+/** Further away the screen alternates every 10 seconds (two 5 s beats) between the route and the speed. */
+const SLT_SWITCH_BEATS = 2
+/** The SLT only shows English towards Amsterdam Centraal; elsewhere it is Dutch only. */
+const SLT_ENGLISH_AT = new Set(['ASD'])
+/** Dev server only: `pagina=route|info|plain` fixes the page (for screenshots). */
+const SLT_PAGE = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('pagina') : null
+
+/** The medium NS name, as in the route list of the SLT ("Halfweg-Zw.", "Amsterdam C."). */
+function MediumName({ name }: { name: string }) {
+  const variants = useNameVariants(name)
+  return <>{variants[1] ?? variants[0]}</>
+}
+
 /**
- * The screen in the SLT (Sprinter Lighttrain): 4:3, a blue title bar, a light field with only the next
- * station in the middle, and a blue bottom bar with the number of the train unit. Older look, Arial-like font.
+ * The screen in the SLT (Sprinter Lighttrain), after photos of a whole trip: 4:3, a near-black title bar,
+ * a light field and a blue bottom bar with the number of the train unit. Arial. English only towards
+ * Amsterdam Centraal.
+ * - standing at a stop: "Dit is station:" and the name; at the last stop also "Eindpunt van deze trein";
+ * - from 2 minutes before the arrival: "Het volgende station:" with the time and the name;
+ * - before that it alternates every 10 s between the route (next station in a light band, the rest of the trip on
+ *   a dark blue field) and the speed.
  */
 export function SltScreen({ data, lang, hasSource }: { data: TrainData; lang: Lang; hasSource: boolean }) {
   const beat = useBeat()
-  const t = STRINGS[lang === 'en' || (lang === 'alt' && beat % 2 === 1) ? 'en' : 'nl']
   const { journey, view, now } = data
+  const slot = Math.floor(beat / SLT_SWITCH_BEATS)
+  // The language also switches every 10 s, half a period later than the page: each page comes in both.
+  const langSlot = Math.floor((beat + 1) / SLT_SWITCH_BEATS)
+  const english = lang === 'en' || (lang === 'alt' && SLT_ENGLISH_AT.has(view?.next.code ?? '') && langSlot % 2 === 1)
+  const t = STRINGS[english ? 'en' : 'nl']
+  const live = journey && !data.demo ? journey.number : ''
+  const liveSpeed = useSpeed(live)
   const message = !hasSource || (data.loaded && !data.stale) ? t.noTrain : data.loaded ? t.noData : ''
+
+  const t0 = now.getTime()
+  const first = journey?.stops[0]
+  const atStart = Boolean(view && first?.departure && t0 < first.departure.getTime() && view.next !== first)
+  const stop = atStart ? first! : view?.next
+  const standing = Boolean(
+    view && stop && (atStart || view.kind === 'ended' || (stop.arrival && t0 >= stop.arrival.getTime())),
+  )
+  const atEnd = Boolean(view && standing && !atStart && (view.kind === 'terminus' || view.kind === 'ended'))
+  // In the demo the train stands still at the stops and runs at a believable speed in between.
+  const speed = data.demo ? (standing ? 0 : 118 + ((Math.floor(t0 / 60_000) * 7) % 23)) : liveSpeed
+
+  let page: 'none' | 'here' | 'plain' | 'route' | 'info' = 'none'
+  if (view && stop) {
+    const soon = stop.arrival ? stop.arrival.getTime() - t0 <= SLT_PLAIN_MS : true
+    page = standing
+      ? 'here'
+      : soon
+        ? 'plain'
+        : slot % 2 === 1 && speed !== null
+          ? 'info'
+          : 'route'
+    if (SLT_PAGE === 'route' || SLT_PAGE === 'plain' || SLT_PAGE === 'info') page = SLT_PAGE
+  }
+  const later = view && view.kind !== 'terminus' && view.kind !== 'ended' ? view.later : []
+
   return (
-    <div className="slt-screen">
+    <div className={`slt-screen${page === 'route' ? ' route' : ''}`}>
       <header className="slt-head">
         <NsLogo className="slt-logo" />
-        {journey && (
+        {journey && !atEnd && (
           <span className="slt-title">
-            {journey.productShort} <small>{t.to}</small> <Name name={journey.destination} max={24} />
+            <b className="slt-product">{journey.productShort === 'SPR' ? 'Sp' : journey.productShort}</b>
+            <small>{t.to}</small>
+            <span className="slt-dest">
+              <Name name={journey.destination} max={24} />
+            </span>
           </span>
         )}
         <span className="slt-clock">
@@ -215,53 +276,60 @@ export function SltScreen({ data, lang, hasSource }: { data: TrainData; lang: La
           {formatTime(now)}
         </span>
       </header>
-      <section className="slt-body">
-        {journey && view ? (
-          (() => {
-            const t0 = now.getTime()
-            const first = journey.stops[0]
-            // Before the departure from the first stop: welcome, with the destination.
-            if (first?.departure && t0 < first.departure.getTime())
-              return (
-                <>
-                  <p className="slt-label">{t.welcome}</p>
-                  <p className="slt-next">
-                    <b>
-                      <Name name={journey.destination} max={20} />
-                    </b>
-                  </p>
-                </>
-              )
-            // Standing at a stop (or arrived at the last one): "Dit is station:", without a time.
-            const here = view.next.arrival && t0 >= view.next.arrival.getTime()
-            if (here || view.kind === 'ended')
-              return (
-                <>
-                  <p className="slt-label">{view.kind === 'ended' ? t.terminus : t.thisStation}</p>
-                  <p className="slt-next">
-                    <b>
-                      <Name name={view.next.name} max={20} />
-                    </b>
-                  </p>
-                </>
-              )
-            return (
+      {page === 'route' && stop ? (
+        <>
+          <section className="slt-band">
+            <p className="slt-label">{t.sltNext}</p>
+            <p className="slt-band-next">
+              <span className="slt-time">{time(stop)}</span>
+              <span className="slt-name">
+                <Name name={stop.name} max={22} />
+              </span>
+            </p>
+          </section>
+          <ul className="slt-route" style={{ ['--rows' as string]: later.length }}>
+            {later.map((s, i) => (
+              <li key={s.code} className={i === later.length - 1 ? 'last' : ''}>
+                <span className="slt-time">{time(s)}</span>
+                <span className="slt-dot" />
+                <span className="slt-name">
+                  <MediumName name={s.name} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <section className={`slt-body ${page}${atEnd ? ' end' : ''}`}>
+            {page === 'here' && stop ? (
               <>
-                <p className="slt-label">{t.nextStation}</p>
-                <p className="slt-next">
-                  <span className="slt-time">{time(view.next)}</span>
-                  <b>
-                    <Name name={view.next.name} max={20} />
-                  </b>
+                <p className="slt-label">{t.thisStation}</p>
+                <p className="slt-big">{stop.name}</p>
+                {atEnd && <p className="slt-end">{t.terminus}</p>}
+              </>
+            ) : page === 'plain' && stop ? (
+              <>
+                <p className="slt-label">{t.sltNext}</p>
+                <p className="slt-big">
+                  <span className="slt-time">{time(stop)}</span>
+                  {stop.name}
                 </p>
               </>
-            )
-          })()
-        ) : (
-          <p className="slt-label">{message}</p>
-        )}
-      </section>
-      <footer className="slt-foot">{data.material?.unit}</footer>
+            ) : page === 'info' ? (
+              <dl className="slt-info">
+                <dt>{t.speed}</dt>
+                <dd>
+                  {speed ?? '–'} {t.kmh}
+                </dd>
+              </dl>
+            ) : (
+              <p className="slt-label">{message}</p>
+            )}
+          </section>
+          <footer className="slt-foot">{!atEnd && data.material?.unit}</footer>
+        </>
+      )}
     </div>
   )
 }

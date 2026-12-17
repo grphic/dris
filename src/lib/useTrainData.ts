@@ -33,6 +33,8 @@ export interface TrainData {
   now: Date
   loaded: boolean
   stale: boolean
+  /** Demo data (simulated trip, no live lookups) */
+  demo: boolean
 }
 
 /* The followed train is kept in sessionStorage, so a reload halfway through the trip keeps following it. */
@@ -214,5 +216,6 @@ export function useTrainData(s: Settings, stationDepartures: Departure[]): Train
     now,
     loaded: s.mock || loaded,
     stale,
+    demo: s.mock,
   }
 }

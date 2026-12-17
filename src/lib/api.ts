@@ -188,5 +188,20 @@ export async function fetchComposition(number: string, station: string, signal?:
 export async function fetchTrainType(number: string, station: string, signal?: AbortSignal): Promise<{ type: string; unit: string } | null> {
   const r = await get<RawVirtualTrain>(`/virtual-train-api/api/v1/trein/${encodeURIComponent(number)}/${encodeURIComponent(station)}`, signal)
   if (!r.type) return null
-  return { type: r.type.toUpperCase(), unit: String(r.materieeldelen?.[0]?.materieelnummer ?? '') }
+  // An unknown unit comes as 0: show nothing then.
+  const unit = r.materieeldelen?.[0]?.materieelnummer
+  return { type: r.type.toUpperCase(), unit: unit ? String(unit) : '' }
+}
+
+/* ---------- Speed (live positions of all trains) ---------- */
+
+interface RawVehicles {
+  payload?: { treinen?: { treinNummer: number; snelheid: number }[] }
+}
+
+/** Current speed of a train in km/h, from the live positions of all trains; null when it is not in the list. */
+export async function fetchSpeed(number: string, signal?: AbortSignal): Promise<number | null> {
+  const r = await get<RawVehicles>('/virtual-train-api/vehicle', signal)
+  const v = r.payload?.treinen?.find((t) => String(t.treinNummer) === number)
+  return v ? v.snelheid : null
 }
